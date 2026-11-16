@@ -26,7 +26,7 @@ security boundary, and it never touches real systems or real user data.
 | 6. Backend | FastAPI APIs, SQLite persistence | **Done** (11 endpoints, 132 tests) |
 | 7. Frontend | React + Vite dashboard | Not started |
 | 8. Testing & integration | Full test matrix | Ongoing (67 tests) |
-| 9. Advanced research | ML-based anomaly detection | Not started |
+| 9. Advanced research | Isolation Forest + masked-event probe vs rules | **Done** (see docs/PHASE_9_RESEARCH.md, 148 tests) |
 
 ## Quick start
 
@@ -51,6 +51,9 @@ python scripts/phase4_demo.py
 
 # Phase 5 demo: risk detection + automatic defensive response (NO key needed)
 python scripts/phase5_demo.py
+
+# Phase 9 demo: rules vs Isolation Forest vs sequence-probe comparison (NO key needed)
+python scripts/phase9_demo.py
 
 # Live Reader demo: LLM retrieval through the gateway (needs key)
 python scripts/reader_demo.py
@@ -99,6 +102,7 @@ agentswarm/
 | [TESTING.md](TESTING.md) | Test matrix, commands, recorded results |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Team ownership and workflow |
 | [docs/PHASE_1_2_UPDATE.md](docs/PHASE_1_2_UPDATE.md) | Phase 1–2 update report |
+| [docs/PHASE_9_RESEARCH.md](docs/PHASE_9_RESEARCH.md) | ML detection research: methods, results, limitations |
 
 ## Technology
 
