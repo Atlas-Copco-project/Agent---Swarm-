@@ -9,8 +9,9 @@ Output: initial_doc.pdf in the project root.
 
 from __future__ import annotations
 
-import markdown
 from pathlib import Path
+
+import markdown
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SOURCE = PROJECT_ROOT / "docs" / "PHASE_1_2_UPDATE.md"

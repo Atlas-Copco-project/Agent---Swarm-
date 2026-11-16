@@ -86,6 +86,20 @@ agentswarm/
 └── .env.example     # Variable names only — never commit real secrets
 ```
 
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture and component interactions |
+| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | All backend endpoints |
+| [AGENT_DOCUMENTATION.md](AGENT_DOCUMENTATION.md) | Agent responsibilities, prompts, schemas, tools |
+| [SECURITY.md](SECURITY.md) | Threat model, invariants, policy enforcement |
+| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | SQLite schema |
+| [SETUP_GUIDE.md](SETUP_GUIDE.md) | Full environment initialization |
+| [TESTING.md](TESTING.md) | Test matrix, commands, recorded results |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Team ownership and workflow |
+| [docs/PHASE_1_2_UPDATE.md](docs/PHASE_1_2_UPDATE.md) | Phase 1–2 update report |
+
 ## Technology
 
 | Component | Technology |
