@@ -102,6 +102,7 @@ agentswarm/
 | [TESTING.md](TESTING.md) | Test matrix, commands, recorded results |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Team ownership and workflow |
 | [docs/PHASE_1_2_UPDATE.md](docs/PHASE_1_2_UPDATE.md) | Phase 1–2 update report |
+| [docs/PHASE_CODE_GUIDE.md](docs/PHASE_CODE_GUIDE.md) | **Phase-by-phase code walkthrough + testing handbook** |
 | [docs/PHASE_9_RESEARCH.md](docs/PHASE_9_RESEARCH.md) | ML detection research: methods, results, limitations |
 
 ## Technology

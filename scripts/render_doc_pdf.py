@@ -1,21 +1,26 @@
-"""Render docs/PHASE_1_2_UPDATE.md to a print-ready HTML for PDF export.
+"""Render a Markdown document to print-ready HTML for PDF export.
 
 Pipeline: Markdown -> HTML (python-markdown, tables extension) -> PDF
 (headless Chrome --print-to-pdf).
 
-Usage: .venv/bin/python scripts/render_doc_pdf.py
-Output: initial_doc.pdf in the project root.
+Usage:
+    .venv/bin/python scripts/render_doc_pdf.py [source.md] [output.html]
+
+Defaults to docs/PHASE_1_2_UPDATE.md (compatibility with the first export).
+The PDF step (run separately):
+
+    /opt/google/chrome/chrome --headless --no-sandbox \
+        --print-to-pdf=<name>.pdf --no-pdf-header-footer file://<output.html>
 """
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import markdown
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SOURCE = PROJECT_ROOT / "docs" / "PHASE_1_2_UPDATE.md"
-OUTPUT_HTML = Path("/tmp/opencode/initial_doc.html")
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm; }
@@ -67,24 +72,35 @@ em { color: #33445c; }
 """
 
 
-def render() -> None:
-    text = SOURCE.read_text(encoding="utf-8")
+def render(source: Path, output: Path) -> None:
+    text = source.read_text(encoding="utf-8")
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     html = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>AgentSwarm — Phase 1 &amp; 2 Update</title>
+<title>{source.stem}</title>
 <style>{CSS}</style>
 </head>
 <body>
 {body}
 </body>
 </html>"""
-    OUTPUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_HTML.write_text(html, encoding="utf-8")
-    print(f"HTML written: {OUTPUT_HTML}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding="utf-8")
+    print(f"HTML written: {output}")
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    source = Path(args[0]) if args else PROJECT_ROOT / "docs" / "PHASE_1_2_UPDATE.md"
+    output = Path(args[1]) if len(args) > 1 else Path("/tmp/opencode") / f"{source.stem}.html"
+    if not source.exists():
+        print(f"Source not found: {source}")
+        return 1
+    render(source, output)
+    return 0
 
 
 if __name__ == "__main__":
-    render()
+    raise SystemExit(main())
