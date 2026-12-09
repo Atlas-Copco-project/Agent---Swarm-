@@ -1,0 +1,34 @@
+# Keep the build context small and secret-free.
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Secrets — never bake into an image
+.env
+.env.*
+!.env.example
+
+# Local artifacts
+*.db
+*.sqlite3
+logs/
+audit/
+initial_doc.pdf
+phase_code_guide.pdf
+
+# Dashboard build artifacts (rebuilt inside the image)
+dashboard/node_modules
+dashboard/dist
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

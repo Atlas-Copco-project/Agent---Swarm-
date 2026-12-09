@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    name: Python tests + lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        run: python -m ruff check . --exclude .venv
+
+      - name: Tests (pytest)
+        run: python -m pytest -q
+
+  dashboard:
+    name: Dashboard build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dashboard dependencies
+        working-directory: dashboard
+        run: npm install --no-audit --no-fund
+
+      - name: Build dashboard
+        working-directory: dashboard
+        run: npm run build
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    needs: [python-tests, dashboard]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t agentswarm/backend:ci .
+
+      - name: Smoke test (container starts and serves health)
+        run: |
+          docker run -d --name agentswarm-ci -p 8000:8000 agentswarm/backend:ci
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then
+              echo "container healthy"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs agentswarm-ci
+          exit 1

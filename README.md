@@ -89,6 +89,19 @@ agentswarm/
 └── .env.example     # Variable names only — never commit real secrets
 ```
 
+## Deployment
+
+Docker (verified: build, healthcheck, dashboard serving, SQLite persistence
+across containers):
+
+```bash
+docker compose up --build      # API + dashboard on http://127.0.0.1:8000
+```
+
+CI (GitHub Actions, .github/workflows/ci.yml): ruff + pytest, dashboard
+build, and a Docker image build with a container health smoke test on every
+push/PR to main.
+
 ## Documentation
 
 | Document | Contents |

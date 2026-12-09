@@ -1,0 +1,27 @@
+# AgentSwarm local deployment.
+# Usage:
+#   cp .env.example .env        # add your LLM key for live demos (optional)
+#   docker compose up --build
+#   dashboard + API: http://127.0.0.1:8000
+#   API explorer:    http://127.0.0.1:8000/docs
+
+services:
+  backend:
+    build: .
+    image: agentswarm/backend:latest
+    container_name: agentswarm-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # LLM settings come from .env (LLM_PROVIDER, LLM_MODEL, LLM_API_KEY, ...).
+      DATABASE_URL: sqlite:////data/agentswarm.db
+      LOG_LEVEL: INFO
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - agentswarm-data:/data
+    restart: unless-stopped
+
+volumes:
+  agentswarm-data:
