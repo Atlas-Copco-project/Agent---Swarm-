@@ -32,6 +32,17 @@ logger = logging.getLogger(__name__)
 
 OutputModelT = TypeVar("OutputModelT", bound=BaseModel)
 
+# Substrings identifying provider quota/rate-limit failures. Retrying these
+# immediately is pointless (per-minute limits need a pause; daily limits need
+# hours), so they fail fast with an actionable message instead of consuming
+# the bounded-retry budget.
+_QUOTA_MARKERS = ("resource_exhausted", "429", "quota exceeded", "rate limit")
+
+
+def _is_quota_error(exc: Exception) -> bool:
+    text = str(exc).lower()
+    return any(marker in text for marker in _QUOTA_MARKERS)
+
 
 class StructuredAgent:
     """Base wrapper for agents that return one validated Pydantic object."""
@@ -111,6 +122,15 @@ class StructuredAgent:
             except AgentExecutionError:
                 raise
             except Exception as exc:  # provider/network failures
+                if _is_quota_error(exc):
+                    raise AgentExecutionError(
+                        f"{self.role_label}: provider quota exhausted "
+                        f"(429/RESOURCE_EXHAUSTED). Not retrying - check the "
+                        f"provider plan/billing or switch LLM_MODEL "
+                        f"(free-tier candidates: gemini-2.5-flash, "
+                        f"gemini-2.5-flash-lite). Original error: "
+                        f"{str(exc)[:400]}"
+                    ) from exc
                 last_error = AgentExecutionError(
                     f"{self.role_label} attempt {attempt}/{max_attempts} failed: {exc}"
                 )

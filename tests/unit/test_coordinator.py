@@ -151,3 +151,22 @@ class TestConstruction:
         assert issubclass(OutputValidationError, AgentExecutionError)
         with pytest.raises(ValidationError):
             TaskPlan.model_validate_json("{}")
+
+
+class TestQuotaFailFast:
+    async def test_quota_error_fails_fast_without_retry(self, settings) -> None:
+        """429/RESOURCE_EXHAUSTED must not consume the retry budget."""
+        client = StubChatClient(
+            response_text="irrelevant",
+            fail_times=99,
+            failure=RuntimeError(
+                "Invalid Gemini request: 429 RESOURCE_EXHAUSTED. quota exceeded"
+            ),
+        )
+        coordinator = make_coordinator(client, settings)
+
+        with pytest.raises(AgentExecutionError, match="quota exhausted"):
+            await coordinator.decompose_objective("Analyze the synthetic incident log.")
+
+        # Fail-fast: exactly ONE provider call, not agent_max_attempts.
+        assert len(client.calls) == 1
